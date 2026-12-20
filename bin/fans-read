@@ -1,0 +1,45 @@
+#!/bin/sh
+# Prints one line of JSON describing the fans, the CPU temperature and the
+# mbpfan state. Read-only, needs no privileges, uses no dependencies beyond sh.
+#
+# Overridable for tests: FANS_HWMON, FANS_CONF, FANS_SERVICE, FANS_HELPER, FANS_MBPFAN
+HWMON=${FANS_HWMON:-/sys/class/hwmon}
+CONF=${FANS_CONF:-/etc/mbpfan.conf}
+HELPER=${FANS_HELPER:-/usr/local/bin/omarchy-mbpfan-profile}
+
+smc=""; core=""
+for h in "$HWMON"/hwmon*; do
+  case "$(cat "$h/name" 2>/dev/null)" in
+    applesmc) smc=$h ;;
+    coretemp) core=$h ;;
+  esac
+done
+
+num() { v=$(cat "$1" 2>/dev/null); case "$v" in ''|*[!0-9]*) echo 0 ;; *) echo "$v" ;; esac; }
+
+# Temperature in °C with one decimal.
+raw=$(num "$core/temp1_input")
+temp="$((raw / 1000)).$(((raw % 1000) / 100))"
+
+fans=""
+if [ -n "$smc" ]; then
+  for f in "$smc"/fan*_input; do
+    [ -e "$f" ] || continue
+    n=${f##*/fan}; n=${n%_input}
+    label=$(cat "$smc/fan${n}_label" 2>/dev/null | tr -cd 'A-Za-z0-9 _-' | cut -c1-24)
+    fans="$fans${fans:+,}{\"label\":\"$label\",\"rpm\":$(num "$f"),\"min\":$(num "$smc/fan${n}_min"),\"max\":$(num "$smc/fan${n}_max")}"
+  done
+fi
+
+conf() { sed -n "s/^$1 *= *\([0-9]*\).*/\1/p" "$CONF" 2>/dev/null | head -n1; }
+profile=$(sed -n 's/^# profile = *\([a-z]*\).*/\1/p' "$CONF" 2>/dev/null | head -n1)
+
+installed=false
+if [ -n "${FANS_MBPFAN+x}" ]; then [ "$FANS_MBPFAN" = 1 ] && installed=true
+elif command -v mbpfan >/dev/null 2>&1; then installed=true; fi
+helper=false; [ -x "$HELPER" ] && helper=true
+svc=${FANS_SERVICE:-$(systemctl is-active mbpfan 2>/dev/null)}
+
+printf '{"fans":[%s],"temp":%s,"low":%s,"high":%s,"maxTemp":%s,"profile":"%s","service":"%s","installed":%s,"helper":%s}\n' \
+  "$fans" "$temp" "$(conf low_temp | grep . || echo 0)" "$(conf high_temp | grep . || echo 0)" \
+  "$(conf max_temp | grep . || echo 0)" "$profile" "${svc:-unknown}" "$installed" "$helper"

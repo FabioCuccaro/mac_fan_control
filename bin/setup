@@ -1,0 +1,47 @@
+#!/bin/bash
+# One-time setup, run as your normal user in a terminal (the widget's "Set up"
+# button does this). Installs mbpfan from the AUR if missing, then, via sudo:
+# installs the root-owned profile helper, a sudoers rule limited to it, and
+# enables the mbpfan service.
+set -e
+DIR=$(cd "$(dirname "$0")/.." && pwd)
+HELPER=/usr/local/bin/omarchy-mbpfan-profile
+
+if [ "$1" = "--root" ]; then
+  [ "$(id -u)" = 0 ] || { echo "--root must run as root" >&2; exit 1; }
+  user=${SUDO_USER:?run through sudo}
+  install -m 755 -o root -g root "$DIR/libexec/omarchy-mbpfan-profile" "$HELPER"
+  rule="$user ALL=(root) NOPASSWD: $HELPER quiet, $HELPER auto, $HELPER cool"
+  tmp=$(mktemp)
+  echo "$rule" > "$tmp"
+  visudo -cf "$tmp" >/dev/null
+  install -m 440 -o root -g root "$tmp" /etc/sudoers.d/omarchy-mbpfan
+  rm -f "$tmp"
+  modprobe applesmc 2>/dev/null || true
+  systemctl enable --now mbpfan
+  # Keep an existing profile; first install starts on "auto".
+  grep -q '^# profile = ' /etc/mbpfan.conf 2>/dev/null || "$HELPER" auto
+  exit 0
+fi
+
+echo "Mac Fan Control setup"
+if ! grep -qi apple /sys/class/dmi/id/sys_vendor 2>/dev/null; then
+  echo "This does not look like an Apple machine; mbpfan only supports Intel Macs."
+  read -rp "Continue anyway? [y/N] " a; [ "$a" = y ] || exit 1
+fi
+
+if ! command -v mbpfan >/dev/null 2>&1; then
+  echo "Installing mbpfan from the AUR..."
+  if command -v yay >/dev/null 2>&1; then yay -S --needed mbpfan
+  elif command -v paru >/dev/null 2>&1; then paru -S --needed mbpfan
+  else
+    build=$(mktemp -d)
+    git clone https://aur.archlinux.org/mbpfan.git "$build/mbpfan"
+    (cd "$build/mbpfan" && makepkg -si)
+    rm -rf "$build"
+  fi
+fi
+
+echo "Installing the profile helper and enabling mbpfan (sudo)..."
+sudo "$DIR/bin/setup" --root
+echo "Mac Fan Control is ready."

@@ -1,0 +1,18 @@
+{
+  "title": "Ventole",
+  "cpu": "CPU %1 °C",
+  "fan": "Ventola %1",
+  "rpm": "%1 giri/min",
+  "quiet": "Silenzioso",
+  "auto": "Auto",
+  "cool": "Fresco",
+  "window": "10 min",
+  "now": "ora",
+  "tooltip": "CPU %1 °C, ventole %2 giri/min",
+  "curve": "Le ventole iniziano ad accelerare a %1 °C, salgono gradualmente fino a %2 °C e vanno al massimo da %3 °C.",
+  "stopped": "mbpfan non è in esecuzione: le ventole non sono gestite.",
+  "failed": "Impossibile applicare il profilo. Esegui di nuovo Configura per riparare l'helper.",
+  "needInstall": "mbpfan non è installato. La configurazione lo installa insieme all'helper dei profili.",
+  "needHelper": "I profili richiedono una configurazione iniziale (un piccolo helper di proprietà di root e una regola sudoers).",
+  "setup": "Configura"
+}

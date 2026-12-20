@@ -1,0 +1,23 @@
+#!/bin/sh
+# Root-owned helper: writes the mbpfan curve for a named profile and restarts
+# the daemon. Takes nothing but a profile name, so it is safe to allow through
+# a narrow sudoers rule (see bin/setup).
+case "$1" in
+  quiet) lo=70; hi=75; mx=92 ;;
+  auto)  lo=63; hi=66; mx=86 ;;
+  cool)  lo=50; hi=55; mx=80 ;;
+  *) echo "usage: ${0##*/} quiet|auto|cool" >&2; exit 2 ;;
+esac
+tmp=$(mktemp /etc/mbpfan.conf.XXXXXX) || exit 1
+cat > "$tmp" <<CONF
+# Managed by the Mac Fan Control Omarchy plugin.
+# profile = $1
+[general]
+low_temp = $lo
+high_temp = $hi
+max_temp = $mx
+polling_interval = 1
+CONF
+chmod 644 "$tmp"
+mv "$tmp" /etc/mbpfan.conf
+systemctl restart mbpfan

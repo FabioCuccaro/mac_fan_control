@@ -1,0 +1,18 @@
+{
+  "title": "Fans",
+  "cpu": "CPU %1 °C",
+  "fan": "Fan %1",
+  "rpm": "%1 rpm",
+  "quiet": "Quiet",
+  "auto": "Auto",
+  "cool": "Cool",
+  "window": "10 min",
+  "now": "now",
+  "tooltip": "CPU %1 °C, fans %2 rpm",
+  "curve": "Fans start ramping at %1 °C, reach %2 °C gradually and run flat out from %3 °C.",
+  "stopped": "mbpfan is not running: the fans are not being managed.",
+  "failed": "Could not apply the profile. Run Set up again to repair the helper.",
+  "needInstall": "mbpfan is not installed. Set up installs it and the profile helper.",
+  "needHelper": "Profiles need a one-time setup (a small root-owned helper and a sudoers rule).",
+  "setup": "Set up"
+}

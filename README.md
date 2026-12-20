@@ -1,0 +1,85 @@
+# Mac Fan Control for Omarchy
+
+A bar widget for the [Omarchy](https://omarchy.org/) shell that shows your
+MacBook's fan speed and CPU temperature, graphs the last 10 minutes, and
+switches between fan profiles with one click. It drives
+[`mbpfan`](https://github.com/linux-on-mac/mbpfan), the standard fan daemon for
+Intel Macs.
+
+## Features
+
+- Bar label with the average fan speed; it turns urgent near the profile's
+  maximum temperature or when `mbpfan` is not running.
+- Popup with a **temperature graph** (line) over **fan speed** (area), the
+  active profile's thresholds drawn as dashed lines, and per-fan rpm.
+- Three profiles, applied instantly:
+
+  | Profile | Ramp starts | Gradual up to | Full speed |
+  |---|---|---|---|
+  | Quiet | 70 °C | 75 °C | 92 °C |
+  | Auto | 63 °C | 66 °C | 86 °C |
+  | Cool | 50 °C | 55 °C | 80 °C |
+
+- Handles any number of fans and the sysfs layout change of Linux 7.3
+  (the hwmon device is found by name, not by path).
+- A **Set up** button in the popup installs everything on first use.
+
+## Requirements
+
+- An Intel MacBook running Omarchy (`applesmc` + `coretemp` drivers).
+- Arch packaging tools: `mbpfan` comes from the AUR (`yay`, `paru`, or plain
+  `git` + `makepkg`, whichever is available).
+
+## Install
+
+```bash
+omarchy plugin add https://github.com/FabioCuccaro/mac_fan_control.git --enable
+```
+
+Click the fan icon in the bar. If `mbpfan` or the helper is missing, the popup
+shows **Set up**: it opens a terminal and runs `bin/setup`, which asks for your
+sudo password once. You can also run it yourself:
+
+```bash
+~/.config/omarchy/plugins/fabiocuccaro.mac-fan-control/bin/setup
+```
+
+Update with `omarchy plugin update fabiocuccaro.mac-fan-control`, remove with
+`omarchy plugin remove fabiocuccaro.mac-fan-control`. To also undo the system
+changes run `bin/uninstall`, then `sudo pacman -Rns mbpfan` if you want the
+package gone.
+
+## What setup changes on your system
+
+Changing a fan curve needs root, so the plugin keeps the privileged part tiny
+and auditable:
+
+1. `/usr/local/bin/omarchy-mbpfan-profile` (root-owned, copy of
+   `libexec/omarchy-mbpfan-profile`). It accepts only `quiet`, `auto` or `cool`,
+   writes `/etc/mbpfan.conf` atomically and restarts `mbpfan`.
+2. `/etc/sudoers.d/omarchy-mbpfan` letting **your user** run exactly those three
+   invocations without a password. Nothing else.
+3. `mbpfan.service` enabled and started.
+
+The widget itself never runs as root; it reads sysfs (`bin/fans-read`) and calls
+`sudo -n` on the helper when you click a profile. The profile in use is recorded
+as a `# profile = …` comment in `/etc/mbpfan.conf`.
+
+## Customising profiles
+
+Edit the three `case` branches in `libexec/omarchy-mbpfan-profile`, then run
+`bin/setup` again to reinstall the helper. Thresholds are in °C.
+
+## Development
+
+```bash
+sh tests/test_fans_read.sh      # runs bin/fans-read against a fake sysfs tree
+omarchy plugin validate .
+```
+
+Translations live in `i18n/<code>.json`; missing languages fall back to English.
+Italian is included.
+
+## License
+
+MIT

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Removes the helper, the sudoers rule and stops mbpfan. The mbpfan package
+# stays installed; remove it with: sudo pacman -Rns mbpfan
+set -e
+sudo sh -c 'systemctl disable --now mbpfan; rm -f /usr/local/bin/omarchy-mbpfan-profile /etc/sudoers.d/omarchy-mbpfan'
+echo "Removed. Fans are back under firmware control."
