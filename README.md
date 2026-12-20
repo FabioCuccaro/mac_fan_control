@@ -12,13 +12,14 @@ Intel Macs.
   maximum temperature or when `mbpfan` is not running.
 - Popup with a **temperature graph** (line) over **fan speed** (area), the
   active profile's thresholds drawn as dashed lines, and per-fan rpm.
-- Three profiles, applied instantly:
+- Four profiles, applied instantly:
 
   | Profile | Ramp starts | Gradual up to | Full speed |
   |---|---|---|---|
   | Quiet | 70 °C | 75 °C | 92 °C |
   | Auto | 63 °C | 66 °C | 86 °C |
   | Cool | 50 °C | 55 °C | 80 °C |
+  | Max | – | – | always full speed |
 
 - Handles any number of fans and the sysfs layout change of Linux 7.3
   (the hwmon device is found by name, not by path).
@@ -55,9 +56,9 @@ Changing a fan curve needs root, so the plugin keeps the privileged part tiny
 and auditable:
 
 1. `/usr/local/bin/omarchy-mbpfan-profile` (root-owned, copy of
-   `libexec/omarchy-mbpfan-profile`). It accepts only `quiet`, `auto` or `cool`,
+   `libexec/omarchy-mbpfan-profile`). It accepts only `quiet`, `auto`, `cool` or `max`,
    writes `/etc/mbpfan.conf` atomically and restarts `mbpfan`.
-2. `/etc/sudoers.d/omarchy-mbpfan` letting **your user** run exactly those three
+2. `/etc/sudoers.d/omarchy-mbpfan` letting **your user** run exactly those four
    invocations without a password. Nothing else.
 3. `mbpfan.service` enabled and started.
 
@@ -67,7 +68,7 @@ as a `# profile = …` comment in `/etc/mbpfan.conf`.
 
 ## Customising profiles
 
-Edit the three `case` branches in `libexec/omarchy-mbpfan-profile`, then run
+Edit the `case` branches in `libexec/omarchy-mbpfan-profile`, then run
 `bin/setup` again to reinstall the helper. Thresholds are in °C.
 
 ## Development

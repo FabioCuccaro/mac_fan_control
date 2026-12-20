@@ -11,7 +11,7 @@ if [ "$1" = "--root" ]; then
   [ "$(id -u)" = 0 ] || { echo "--root must run as root" >&2; exit 1; }
   user=${SUDO_USER:?run through sudo}
   install -m 755 -o root -g root "$DIR/libexec/omarchy-mbpfan-profile" "$HELPER"
-  rule="$user ALL=(root) NOPASSWD: $HELPER quiet, $HELPER auto, $HELPER cool"
+  rule="$user ALL=(root) NOPASSWD: $HELPER quiet, $HELPER auto, $HELPER cool, $HELPER max"
   tmp=$(mktemp)
   echo "$rule" > "$tmp"
   visudo -cf "$tmp" >/dev/null

@@ -6,6 +6,8 @@
   "quiet": "Quiet",
   "auto": "Auto",
   "cool": "Cool",
+  "max": "Max",
+  "curveMax": "Fans run at full speed regardless of temperature.",
   "window": "10 min",
   "now": "now",
   "tooltip": "CPU %1 °C, fans %2 rpm",

@@ -38,6 +38,7 @@ BarWidget {
   property real now: Date.now()
 
   readonly property bool running: service === "active"
+  readonly property bool fullSpeed: profile === "max"
   readonly property bool ready: installed && helper
   readonly property real avgRpm: {
     if (fans.length === 0) return 0
@@ -93,7 +94,7 @@ BarWidget {
   }
 
   function setProfile(name) {
-    if (busy || (name !== "quiet" && name !== "auto" && name !== "cool")) return
+    if (busy || (name !== "quiet" && name !== "auto" && name !== "cool" && name !== "max")) return
     busy = true
     failed = false
     setter.command = ["sudo", "-n", helperPath, name]
@@ -157,9 +158,9 @@ BarWidget {
         now: root.now
         windowMs: root.windowMs
         maxRpm: root.topRpm
-        lowTemp: root.running ? root.lowTemp : 0
-        highTemp: root.running ? root.highTemp : 0
-        maxTemp: root.running ? root.maxTemp : 0
+        lowTemp: root.running && !root.fullSpeed ? root.lowTemp : 0
+        highTemp: root.running && !root.fullSpeed ? root.highTemp : 0
+        maxTemp: root.running && !root.fullSpeed ? root.maxTemp : 0
         lineColor: Commons.Color.accent
         areaColor: Commons.Color.popups.text
         textColor: Commons.Color.popups.text
@@ -253,11 +254,11 @@ BarWidget {
         width: parent.width
         spacing: Style.space(6)
         Repeater {
-          model: ["quiet", "auto", "cool"]
+          model: ["quiet", "auto", "cool", "max"]
           delegate: Rectangle {
             required property string modelData
             readonly property bool selected: root.profile === modelData
-            width: (profiles.width - 2 * profiles.spacing) / 3
+            width: (profiles.width - 3 * profiles.spacing) / 4
             height: Style.space(30)
             radius: Style.space(6)
             opacity: root.busy ? 0.6 : 1
@@ -278,11 +279,11 @@ BarWidget {
       }
 
       Text {
-        visible: root.ready && root.running && root.lowTemp > 0
+        visible: root.ready && root.running && (root.fullSpeed || root.lowTemp > 0)
         width: parent.width
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: strings.t("curve").arg(root.lowTemp).arg(root.highTemp).arg(root.maxTemp)
+        text: root.fullSpeed ? strings.t("curveMax") : strings.t("curve").arg(root.lowTemp).arg(root.highTemp).arg(root.maxTemp)
         color: Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.6)
         font.family: Style.font.family
         font.pixelSize: Style.font.caption

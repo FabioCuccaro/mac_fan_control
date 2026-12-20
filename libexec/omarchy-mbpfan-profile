@@ -6,7 +6,9 @@ case "$1" in
   quiet) lo=70; hi=75; mx=92 ;;
   auto)  lo=63; hi=66; mx=86 ;;
   cool)  lo=50; hi=55; mx=80 ;;
-  *) echo "usage: ${0##*/} quiet|auto|cool" >&2; exit 2 ;;
+  # Every Mac idles above 30 °C, so this keeps the fans at full speed.
+  max)   lo=10; hi=20; mx=30 ;;
+  *) echo "usage: ${0##*/} quiet|auto|cool|max" >&2; exit 2 ;;
 esac
 tmp=$(mktemp /etc/mbpfan.conf.XXXXXX) || exit 1
 cat > "$tmp" <<CONF
