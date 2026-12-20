@@ -41,11 +41,11 @@ shows **Set up**: it opens a terminal and runs `bin/setup`, which asks for your
 sudo password once. You can also run it yourself:
 
 ```bash
-~/.config/omarchy/plugins/fabiocuccaro.mac-fan-control/bin/setup
+~/.config/omarchy/plugins/io.github.fabiocuccaro.mac-fan-control/bin/setup
 ```
 
-Update with `omarchy plugin update fabiocuccaro.mac-fan-control`, remove with
-`omarchy plugin remove fabiocuccaro.mac-fan-control`. To also undo the system
+Update with `omarchy plugin update io.github.fabiocuccaro.mac-fan-control`, remove with
+`omarchy plugin remove io.github.fabiocuccaro.mac-fan-control`. To also undo the system
 changes run `bin/uninstall`, then `sudo pacman -Rns mbpfan` if you want the
 package gone.
 

@@ -6,7 +6,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "fabiocuccaro.mac-fan-control"
+  moduleName: "io.github.fabiocuccaro.mac-fan-control"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -119,7 +119,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\u{F0210} " + (root.loaded ? Math.round(root.avgRpm) : "–")
+    text: root.vertical ? "\u{F0210}" : "\u{F0210} " + (root.loaded ? Math.round(root.avgRpm) : "–")
     active: root.hot || !root.running
     tooltipText: root.loaded
       ? strings.t("tooltip").arg(Commons.I18n.formatNumber(root.cpuTemp, 0)).arg(Math.round(root.avgRpm))

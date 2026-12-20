@@ -17,6 +17,11 @@ if [ "$1" = "--root" ]; then
   visudo -cf "$tmp" >/dev/null
   install -m 440 -o root -g root "$tmp" /etc/sudoers.d/omarchy-mbpfan
   rm -f "$tmp"
+  # Never lose a hand-written mbpfan config: keep it before the first overwrite.
+  if [ -f /etc/mbpfan.conf ] && ! grep -q '^# profile = ' /etc/mbpfan.conf && [ ! -e /etc/mbpfan.conf.orig ]; then
+    cp -p /etc/mbpfan.conf /etc/mbpfan.conf.orig
+    echo "Your existing /etc/mbpfan.conf was saved as /etc/mbpfan.conf.orig"
+  fi
   modprobe applesmc 2>/dev/null || true
   systemctl enable --now mbpfan
   # Keep an existing profile; first install starts on "auto".
@@ -35,10 +40,9 @@ if ! command -v mbpfan >/dev/null 2>&1; then
   if command -v yay >/dev/null 2>&1; then yay -S --needed mbpfan
   elif command -v paru >/dev/null 2>&1; then paru -S --needed mbpfan
   else
-    build=$(mktemp -d)
-    git clone https://aur.archlinux.org/mbpfan.git "$build/mbpfan"
-    (cd "$build/mbpfan" && makepkg -si)
-    rm -rf "$build"
+    echo "mbpfan is an AUR package and neither yay nor paru is installed." >&2
+    echo "Install an AUR helper (Omarchy ships yay) or install mbpfan yourself, then run this again." >&2
+    exit 1
   fi
 fi
 

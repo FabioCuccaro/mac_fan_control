@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "fabiocuccaro.mac-fan-control",
+  "id": "io.github.fabiocuccaro.mac-fan-control",
   "name": "Mac Fan Control",
   "version": "1.0.0",
   "author": "FabioCuccaro",
