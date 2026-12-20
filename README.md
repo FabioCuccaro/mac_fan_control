@@ -6,6 +6,8 @@ switches between fan profiles with one click. It drives
 [`mbpfan`](https://github.com/linux-on-mac/mbpfan), the standard fan daemon for
 Intel Macs.
 
+![Mac Fan Control popup](preview.png)
+
 ## Features
 
 - Bar label with the average fan speed; it turns urgent near the profile's
