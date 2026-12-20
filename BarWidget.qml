@@ -47,8 +47,14 @@ BarWidget {
     return s / fans.length
   }
   readonly property real topRpm: fans.length > 0 ? fans[0].max : 6000
-  readonly property bool hot: maxTemp > 0 ? cpuTemp >= maxTemp - 3 : cpuTemp >= 90
+  // The Max profile sets max_temp to 30 °C to pin the fans, so it says nothing
+  // about how hot the CPU really is: fall back to a fixed 90 °C there too.
+  readonly property bool hot: maxTemp > 0 && !fullSpeed ? cpuTemp >= maxTemp - 3 : cpuTemp >= 90
 
+  // Shell contract for bar widgets: lets `omarchy-shell shell summon|hide|toggle`
+  // (and hotkeys bound to them) open and close the popup.
+  readonly property bool opened: popupOpen
+  function open() { popupOpen = true }
   function close() { popupOpen = false }
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }

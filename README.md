@@ -6,6 +6,8 @@ switches between fan profiles with one click. It drives
 [`mbpfan`](https://github.com/linux-on-mac/mbpfan), the standard fan daemon for
 Intel Macs.
 
+![Mac Fan Control popup](preview.png)
+
 ## Features
 
 - Bar label with the average fan speed; it turns urgent near the profile's
@@ -28,8 +30,9 @@ Intel Macs.
 ## Requirements
 
 - An Intel MacBook running Omarchy (`applesmc` + `coretemp` drivers).
-- Arch packaging tools: `mbpfan` comes from the AUR (`yay`, `paru`, or plain
-  `git` + `makepkg`, whichever is available).
+- [`mbpfan`](https://github.com/linux-on-mac/mbpfan) (GPL-3.0), installed by
+  setup from the AUR with `yay` or `paru` (Omarchy ships `yay`). If neither is
+  available, install `mbpfan` yourself and run setup again.
 
 ## Install
 
@@ -45,10 +48,25 @@ sudo password once. You can also run it yourself:
 ~/.config/omarchy/plugins/io.github.fabiocuccaro.mac-fan-control/bin/setup
 ```
 
-Update with `omarchy plugin update io.github.fabiocuccaro.mac-fan-control`, remove with
-`omarchy plugin remove io.github.fabiocuccaro.mac-fan-control`. To also undo the system
-changes run `bin/uninstall`, then `sudo pacman -Rns mbpfan` if you want the
-package gone.
+Update with:
+
+```bash
+omarchy plugin update io.github.fabiocuccaro.mac-fan-control
+```
+
+## Remove
+
+Undo the system changes first (it removes the helper and the sudoers rule,
+stops `mbpfan` and restores any `/etc/mbpfan.conf` you had before setup), then
+remove the plugin:
+
+```bash
+~/.config/omarchy/plugins/io.github.fabiocuccaro.mac-fan-control/bin/uninstall
+omarchy plugin remove io.github.fabiocuccaro.mac-fan-control
+```
+
+`mbpfan` itself stays installed; run `sudo pacman -Rns mbpfan` if you want it
+gone too.
 
 ## What setup changes on your system
 
