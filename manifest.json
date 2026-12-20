@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.fabiocuccaro.mac-fan-control",
   "name": "Mac Fan Control",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "FabioCuccaro",
   "license": "MIT",
-  "description": "Fan speed and CPU temperature graph for Intel MacBooks, with quiet/auto/cool fan profiles managed through mbpfan.",
+  "description": "Fan speed and CPU temperature graph for Intel MacBooks, with quiet/auto/cool/max fan profiles managed through mbpfan.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
